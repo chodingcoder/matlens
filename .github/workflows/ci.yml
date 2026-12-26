@@ -39,11 +39,8 @@ jobs:
       - run: npm test
       # The web page, driven in the Chrome that is on the runner: every example, both languages,
       # the 3D picture, links, a phone-sized screen, and that the page talks to nobody.
-      # This step has passed on a Windows PC but has never been run on GitHub's machines, so for now
-      # a failure here is shown as a warning and does not fail the build. Once it has passed here,
-      # delete the continue-on-error line.
+      # It passed on ubuntu-latest (node 22 and 24) and windows-latest, so a failure now fails the build.
       - name: Web page in a real browser
-        continue-on-error: true
         run: npm run check:browser
       # The published package must work on its own: pack it, install it elsewhere, run it.
       - name: Packed package runs
