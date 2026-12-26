@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>matlens — what your matrix means, and what is wrong with it</title>
+<meta name="description" content="Paste a 4x4 matrix, a quaternion or Euler angles from any 3D engine. See what the numbers mean, what is wrong with them, and why your object is not on screen. Runs in your browser; nothing is uploaded.">
+<meta name="color-scheme" content="dark light">
+<!-- The page may load its own files and nothing else, and may not send anything anywhere: the browser enforces it. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta property="og:title" content="matlens">
+<meta property="og:description" content="Paste a matrix. See what it means, what is wrong with it, and why nothing is on screen.">
+<meta property="og:type" content="website">
+<link rel="icon" href="./web/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./web/style.css">
+<script src="./web/theme.js"></script>
+</head>
+<body>
+<a class="skip" href="#result">Skip to the result</a>
+<header class="top">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
+      <rect x="2.5" y="2.5" width="27" height="27" rx="7" fill="none" stroke="currentColor" stroke-width="2"/>
+      <circle cx="10" cy="10" r="1.7" fill="currentColor"/><circle cx="16" cy="10" r="1.7" fill="currentColor"/><circle cx="22" cy="10" r="1.7" fill="currentColor"/>
+      <circle cx="10" cy="16" r="1.7" fill="currentColor"/><circle cx="16" cy="16" r="3.4" fill="var(--accent)"/><circle cx="22" cy="16" r="1.7" fill="currentColor"/>
+      <circle cx="10" cy="22" r="1.7" fill="currentColor"/><circle cx="16" cy="22" r="1.7" fill="currentColor"/><circle cx="22" cy="22" r="1.7" fill="currentColor"/>
+    </svg>
+    <h1>matlens</h1>
+    <p class="tagline" id="tagline"></p>
+  </div>
+  <div class="top-actions">
+    <button type="button" class="ghost" id="lang-toggle"></button>
+    <button type="button" class="ghost icon" id="theme-toggle" aria-label="Theme"></button>
+    <a class="ghost" id="repo-link" href="https://github.com/chodingcoder/matlens" rel="noopener">GitHub</a>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="pane input" aria-label="Input">
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div id="form"></div>
+    <div class="examples">
+      <h2 id="examples-title"></h2>
+      <p class="hint" id="examples-hint"></p>
+      <div class="chips" id="examples"></div>
+    </div>
+  </section>
+  <section class="pane output" id="result" aria-live="polite" tabindex="-1">
+    <!-- shown only while the page's code has not started; the code replaces it -->
+    <p class="boot">Starting… If this stays, the page was opened straight from a file, and browsers load its code only from a web address. Run <code>npx matlens open</code> instead.<br>이 글이 계속 보이면 파일을 직접 연 것입니다. <code>npx matlens open</code> 으로 열어 주세요.</p>
+  </section>
+</main>
+
+<footer class="foot">
+  <p id="privacy"></p>
+  <p class="mono" id="cli-hint"></p>
+</footer>
+
+<noscript><p class="noscript">matlens does its arithmetic in your browser, so it needs JavaScript. The same tool runs in a terminal: <code>npx matlens "&lt;numbers&gt;"</code></p></noscript>
+<script type="module" src="./web/app.js"></script>
+</body>
+</html>

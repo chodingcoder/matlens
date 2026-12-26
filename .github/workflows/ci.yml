@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.os }} · node ${{ matrix.node }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        node: [22, 24]
+        include:
+          - os: windows-latest
+            node: 24
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      # The type declarations in types/ are committed, so that the package works without a build.
+      # They must be the ones this source produces.
+      - name: Type declarations are up to date
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          npm run types
+          git diff --exit-code -- types || { echo "types/ is out of date: run 'npm run types' and commit the result"; exit 1; }
+      - run: npm test
+      # The web page, driven in the Chrome that is on the runner: every example, both languages,
+      # the 3D picture, links, a phone-sized screen, and that the page talks to nobody.
+      # This step has passed on a Windows PC but has never been run on GitHub's machines, so for now
+      # a failure here is shown as a warning and does not fail the build. Once it has passed here,
+      # delete the continue-on-error line.
+      - name: Web page in a real browser
+        continue-on-error: true
+        run: npm run check:browser
+      # The published package must work on its own: pack it, install it elsewhere, run it.
+      - name: Packed package runs
+        shell: bash
+        run: |
+          # A path that both bash and npm understand. On Windows, Git Bash turns a lone "/" into
+          # "C:/Program Files/Git/" when it is passed to a program, so ask cygpath instead.
+          if command -v cygpath > /dev/null 2>&1; then REPO="$(cygpath -m "$PWD")"; else REPO="$PWD"; fi
+          TGZ="$REPO/$(npm pack --silent)"
+          mkdir -p "$RUNNER_TEMP/try" && cd "$RUNNER_TEMP/try"
+          npm init -y > /dev/null
+          npm install "$TGZ" --silent
+          test -z "$(ls node_modules | grep -v '^matlens$')"   # nothing else was installed
+          npx matlens --version
+          npx matlens "1 0 0 0  0 1 0 0  0 0 1 0  5 2 -3 1" --lang en | grep "position"
+          echo "0 0 0 1" | npx matlens --lang en | grep "no rotation"
+          npx matlens convert "1 2 3" --from blender --to unity --json | grep '"position"'
+          npx matlens "1 0 0 5  0 1 0 2  0 0 1 -3  0 0 0 1" --from three --check --lang en > /dev/null && exit 1 || test $? -eq 1
+          node -e "import('matlens').then((m) => { if (m.explain('0 0 0 1').kind !== 'rotation') process.exit(1); })"
+          test -f node_modules/matlens/index.html
+          test -f node_modules/matlens/types/index.d.ts

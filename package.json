@@ -1,0 +1,77 @@
+{
+  "name": "matlens",
+  "version": "0.1.0",
+  "description": "Paste a 4x4 matrix, a quaternion or Euler angles from any engine and see what the numbers mean, what is wrong with them, and why your object is not on screen. A web page, a command, a library and an MCP server around one checked math core.",
+  "keywords": [
+    "3d",
+    "graphics",
+    "matrix",
+    "mat4",
+    "quaternion",
+    "euler",
+    "projection",
+    "frustum",
+    "mvp",
+    "debugging",
+    "webgl",
+    "webgpu",
+    "opengl",
+    "directx",
+    "vulkan",
+    "threejs",
+    "unity",
+    "unreal",
+    "blender",
+    "godot",
+    "coordinate-system",
+    "mcp",
+    "cli"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chodingcoder/matlens.git"
+  },
+  "homepage": "https://chodingcoder.github.io/matlens/",
+  "bugs": "https://github.com/chodingcoder/matlens/issues",
+  "type": "module",
+  "bin": {
+    "matlens": "bin/matlens.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "types": "./types/index.d.ts",
+  "files": [
+    "bin",
+    "src",
+    "web",
+    "types",
+    "index.html",
+    "README.md",
+    "README.ko.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node bin/matlens.js open",
+    "test": "node --test \"test/*.test.js\"",
+    "typecheck": "tsc -p jsconfig.json",
+    "types": "tsc -p tsconfig.types.json",
+    "check": "npm run typecheck && npm test",
+    "check:browser": "node scripts/browser-check.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "gl-matrix": "^3.4.4",
+    "three": "^0.188.0",
+    "typescript": "^5.7.0"
+  }
+}
