@@ -206,9 +206,10 @@ export function parseText(text) {
   for (const t of nums) {
     if (!Number.isFinite(t.value)) continue;
     const d = decimalsOf(t.raw);
-    // "1" and "0" are taken as exact; "0.7071" is good to half of its last digit
-    if (d.hasPoint && d.decimals > 0 && d.digits < 15) eps = Math.max(eps, 0.5 * 10 ** -d.decimals);
-    else if (/[eE]/.test(t.raw) && d.digits < 15) eps = Math.max(eps, 0.5 * 10 ** -d.decimals);
+    // "1" and "0" are taken as exact; "0.7071" is good to half of its last digit.
+    // Read "0.5e-5" as text: 0.5 * 10 ** -5 lands one bit off on older V8 (Node 22).
+    if (d.hasPoint && d.decimals > 0 && d.digits < 15) eps = Math.max(eps, Number('0.5e-' + d.decimals));
+    else if (/[eE]/.test(t.raw) && d.digits < 15) eps = Math.max(eps, Number('0.5e-' + d.decimals));
   }
   parsed.epsilon = eps;
 
